@@ -6,7 +6,6 @@ from transformers import (
     BlipProcessor,
     BlipForConditionalGeneration
 )
-import io
 
 
 # ==========================================
@@ -25,6 +24,8 @@ st.set_page_config(
 # ==========================================
 
 MODEL_ID = "zeinab-403/visioncaption-blip-finetuned"
+
+PROCESSOR_ID = "Salesforce/blip-image-captioning-base"
 
 
 # ==========================================
@@ -122,12 +123,12 @@ def load_blip_model():
         else torch.float32
     )
 
-    # Load processor from Hugging Face
-   processor = BlipProcessor.from_pretrained(
-    "Salesforce/blip-image-captioning-base"
-)
+    # Load processor from the original BLIP model
+    processor = BlipProcessor.from_pretrained(
+        PROCESSOR_ID
+    )
 
-    # Load fine-tuned BLIP model
+    # Load fine-tuned BLIP model from Hugging Face
     model = BlipForConditionalGeneration.from_pretrained(
         MODEL_ID,
         torch_dtype=dtype
@@ -244,7 +245,7 @@ if uploaded_file is not None:
 
         st.write(f"**Image height:** {image.height} px")
 
-        st.write(f"**Image format:** {Image.open(uploaded_file).format}")
+        st.write(f"**Image format:** {uploaded_file.type}")
 
         st.write("**Model:** Fine-tuned BLIP")
 
@@ -359,4 +360,3 @@ st.markdown("""
     <p>Powered by Deep Learning & Computer Vision</p>
 </div>
 """, unsafe_allow_html=True)
-
