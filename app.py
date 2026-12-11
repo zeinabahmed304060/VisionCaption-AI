@@ -4,7 +4,9 @@ import torch
 from PIL import Image
 from transformers import (
     BlipProcessor,
-    BlipForConditionalGeneration
+    BlipImageProcessor,
+    BlipForConditionalGeneration,
+    AutoTokenizer
 )
 
 
@@ -25,7 +27,7 @@ st.set_page_config(
 
 MODEL_ID = "zeinab-403/visioncaption-blip-finetuned"
 
-PROCESSOR_ID = "Salesforce/blip-image-captioning-base"
+BASE_MODEL_ID = "Salesforce/blip-image-captioning-base"
 
 
 # ==========================================
@@ -123,10 +125,23 @@ def load_blip_model():
         else torch.float32
     )
 
-    # Load processor from the original BLIP model
-    processor = BlipProcessor.from_pretrained(MODEL_ID)
+    # Load image processor from original BLIP
+    image_processor = BlipImageProcessor.from_pretrained(
+        BASE_MODEL_ID
+    )
 
-    # Load fine-tuned BLIP model from Hugging Face
+    # Load tokenizer from fine-tuned repository
+    tokenizer = AutoTokenizer.from_pretrained(
+        MODEL_ID
+    )
+
+    # Create BLIP processor manually
+    processor = BlipProcessor(
+        image_processor=image_processor,
+        tokenizer=tokenizer
+    )
+
+    # Load fine-tuned BLIP model
     model = BlipForConditionalGeneration.from_pretrained(
         MODEL_ID,
         torch_dtype=dtype
@@ -152,7 +167,7 @@ def generate_caption(image, random_caption=False):
         return_tensors="pt"
     )
 
-    # Move inputs to the selected device
+    # Move inputs to selected device
     inputs = {
         key: value.to(device)
         for key, value in inputs.items()
@@ -211,12 +226,13 @@ if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    # Reset previous caption when image changes
+    # Identify uploaded image
     image_id = (
         uploaded_file.name,
         uploaded_file.size
     )
 
+    # Reset previous caption when image changes
     if st.session_state.get("image_id") != image_id:
 
         st.session_state.image_id = image_id
@@ -323,7 +339,7 @@ if uploaded_file is not None:
             unsafe_allow_html=True
         )
 
-        # Download caption
+        # Download generated caption
         st.download_button(
             label="⬇️ Download Caption",
             data=caption,
@@ -332,7 +348,7 @@ if uploaded_file is not None:
             use_container_width=True
         )
 
-        # Display copyable text
+        # Display copyable caption
         st.markdown("#### Copy Your Caption")
 
         st.code(
