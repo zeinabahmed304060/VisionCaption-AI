@@ -123,7 +123,9 @@ def load_blip_model():
     )
 
     # Load processor from Hugging Face
-    processor = BlipProcessor.from_pretrained(MODEL_ID)
+   processor = BlipProcessor.from_pretrained(
+    "Salesforce/blip-image-captioning-base"
+)
 
     # Load fine-tuned BLIP model
     model = BlipForConditionalGeneration.from_pretrained(
