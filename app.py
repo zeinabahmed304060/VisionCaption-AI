@@ -77,15 +77,6 @@ st.markdown("""
     margin-bottom: 10px;
 }
 
-.empty-state {
-    background: var(--secondary-background-color);
-    border: 1px dashed rgba(118,103,245,0.5);
-    border-radius: 18px;
-    padding: 65px 20px;
-    text-align: center;
-    margin-top: 25px;
-}
-
 .stButton > button {
     border-radius: 10px;
     min-height: 46px;
@@ -269,6 +260,7 @@ if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
+    # Reset caption when image changes
     if st.session_state.get("image_key") != image_key:
 
         st.session_state.image_key = image_key
@@ -395,27 +387,15 @@ if uploaded_file is not None:
 
 else:
 
-    st.markdown("""
-    <div class="empty-state">
+    st.markdown("---")
 
-        <div style="font-size:55px; margin-bottom:15px;">
-            🖼️
-        </div>
+    st.title("🖼️ Turn Images into Words")
 
-        <h2 style="margin-bottom:10px;">
-            Turn Images into Words
-        </h2>
+    st.write(
+        "Upload an image and let AI describe what it sees."
+    )
 
-        <p style="
-            font-size:16px;
-            opacity:0.7;
-            margin-bottom:0;
-        ">
-            Upload an image and let AI describe what it sees.
-        </p>
-
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("---")
 
 
 # ==========================================
