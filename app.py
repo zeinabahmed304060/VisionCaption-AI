@@ -174,23 +174,19 @@ def load_blip_model():
         else torch.float32
     )
 
-    # Load original BLIP image processor
     image_processor = BlipImageProcessor.from_pretrained(
         BASE_MODEL_ID
     )
 
-    # Load fine-tuned tokenizer
     tokenizer = AutoTokenizer.from_pretrained(
         MODEL_ID
     )
 
-    # Create processor
     processor = BlipProcessor(
         image_processor=image_processor,
         tokenizer=tokenizer
     )
 
-    # Load fine-tuned model
     model = BlipForConditionalGeneration.from_pretrained(
         MODEL_ID,
         torch_dtype=dtype
@@ -273,7 +269,6 @@ if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    # Reset caption when image changes
     if st.session_state.get("image_key") != image_key:
 
         st.session_state.image_key = image_key
