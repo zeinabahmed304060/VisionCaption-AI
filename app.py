@@ -124,9 +124,7 @@ def load_blip_model():
     )
 
     # Load processor from the original BLIP model
-    processor = BlipProcessor.from_pretrained(
-        PROCESSOR_ID
-    )
+    processor = BlipProcessor.from_pretrained(MODEL_ID)
 
     # Load fine-tuned BLIP model from Hugging Face
     model = BlipForConditionalGeneration.from_pretrained(
