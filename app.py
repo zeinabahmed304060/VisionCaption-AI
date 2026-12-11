@@ -18,7 +18,7 @@ from transformers import (
 
 st.set_page_config(
     page_title="VisionCaption AI",
-    page_icon="👁️",
+    page_icon="✨",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -47,7 +47,7 @@ st.markdown("""
 
 .main-header {
     text-align: center;
-    padding: 25px 10px 25px 10px;
+    padding: 25px 10px;
 }
 
 .main-title {
@@ -55,13 +55,6 @@ st.markdown("""
     font-weight: 800;
     letter-spacing: -1px;
     color: #7667F5;
-    margin-bottom: 5px;
-}
-
-.section-title {
-    font-size: 23px;
-    font-weight: 700;
-    margin-bottom: 15px;
 }
 
 .caption-box {
@@ -84,23 +77,13 @@ st.markdown("""
     margin-bottom: 10px;
 }
 
-.feature-card {
+.empty-state {
     background: var(--secondary-background-color);
-    border: 1px solid rgba(128,128,128,0.2);
-    border-radius: 13px;
-    padding: 20px;
+    border: 1px dashed rgba(118,103,245,0.5);
+    border-radius: 18px;
+    padding: 65px 20px;
     text-align: center;
-    min-height: 115px;
-}
-
-.feature-icon {
-    font-size: 27px;
-    margin-bottom: 8px;
-}
-
-.feature-name {
-    font-size: 14px;
-    font-weight: 650;
+    margin-top: 25px;
 }
 
 .stButton > button {
@@ -119,7 +102,7 @@ st.markdown("""
     text-align: center;
     opacity: 0.6;
     font-size: 13px;
-    padding: 25px 5px 10px 5px;
+    padding: 25px 5px 10px;
 }
 
 </style>
@@ -132,7 +115,7 @@ st.markdown("""
 
 with st.sidebar:
 
-    st.markdown("## 👁️ VisionCaption AI")
+    st.markdown("## ✨ VisionCaption AI")
 
     st.caption("Image Captioning Application")
 
@@ -141,11 +124,8 @@ with st.sidebar:
     st.markdown("### 🤖 Model Information")
 
     st.write("**Architecture:** BLIP")
-
     st.write("**Model:** Fine-tuned BLIP Base")
-
     st.write("**Dataset:** Flickr8k")
-
     st.write("**Task:** Image Captioning")
 
     st.divider()
@@ -169,7 +149,7 @@ with st.sidebar:
 st.markdown("""
 <div class="main-header">
     <div class="main-title">
-        👁️ VisionCaption AI
+        ✨ VisionCaption AI
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -204,7 +184,7 @@ def load_blip_model():
         MODEL_ID
     )
 
-    # Create BLIP processor
+    # Create processor
     processor = BlipProcessor(
         image_processor=image_processor,
         tokenizer=tokenizer
@@ -230,7 +210,6 @@ def generate_caption(image, random_caption=False):
 
     processor, model, device = load_blip_model()
 
-    # Prepare image
     inputs = processor(
         images=image,
         return_tensors="pt"
@@ -241,7 +220,6 @@ def generate_caption(image, random_caption=False):
         for key, value in inputs.items()
     }
 
-    # Generate caption
     with torch.inference_mode():
 
         if random_caption:
@@ -262,7 +240,6 @@ def generate_caption(image, random_caption=False):
                 max_new_tokens=40
             )
 
-    # Decode caption
     caption = processor.decode(
         output[0],
         skip_special_tokens=True
@@ -275,10 +252,7 @@ def generate_caption(image, random_caption=False):
 # 8. IMAGE UPLOAD
 # ==========================================
 
-st.markdown(
-    '<div class="section-title">📤 Upload Your Image</div>',
-    unsafe_allow_html=True
-)
+st.markdown("### 📤 Upload Your Image")
 
 uploaded_file = st.file_uploader(
     "Choose an image to generate its caption",
@@ -299,7 +273,7 @@ if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    # Reset caption if image changes
+    # Reset caption when image changes
     if st.session_state.get("image_key") != image_key:
 
         st.session_state.image_key = image_key
@@ -381,7 +355,6 @@ if uploaded_file is not None:
 
         st.markdown("### 📝 Generated Caption")
 
-        # Escape special HTML characters
         safe_caption = escape(caption)
 
         st.markdown(
@@ -420,59 +393,34 @@ if uploaded_file is not None:
                 st.session_state.caption = None
                 st.rerun()
 
+
+# ==========================================
+# 13. EMPTY UPLOAD STATE
+# ==========================================
+
 else:
 
-    # ==========================================
-    # 13. EMPTY UPLOAD STATE
-    # ==========================================
-
     st.markdown("""
-    <div style="
-        background: var(--secondary-background-color);
-        border: 1px solid rgba(128,128,128,0.2);
-        border-radius: 15px;
-        padding: 35px;
-        text-align: center;
-        margin-top: 20px;
-    ">
-        <div style="font-size:45px;">🖼️</div>
-        <h3>Ready to Describe Your Image?</h3>
-        <p style="opacity:0.7;">
-            Upload an image to start generating AI-powered captions.
+    <div class="empty-state">
+
+        <div style="font-size:55px; margin-bottom:15px;">
+            🖼️
+        </div>
+
+        <h2 style="margin-bottom:10px;">
+            Turn Images into Words
+        </h2>
+
+        <p style="
+            font-size:16px;
+            opacity:0.7;
+            margin-bottom:0;
+        ">
+            Upload an image and let AI describe what it sees.
         </p>
+
     </div>
     """, unsafe_allow_html=True)
-
-    st.markdown("### ⚡ How It Works")
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-
-        st.markdown("""
-        <div class="feature-card">
-            <div class="feature-icon">📤</div>
-            <div class="feature-name">Upload Image</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with col2:
-
-        st.markdown("""
-        <div class="feature-card">
-            <div class="feature-icon">🧠</div>
-            <div class="feature-name">AI Analysis</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with col3:
-
-        st.markdown("""
-        <div class="feature-card">
-            <div class="feature-icon">📝</div>
-            <div class="feature-name">Get Caption</div>
-        </div>
-        """, unsafe_allow_html=True)
 
 
 # ==========================================
