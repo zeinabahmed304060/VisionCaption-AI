@@ -1,6 +1,16 @@
+requirements = """
 streamlit==1.41.1
-torch
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.5.1+cpu
 transformers==4.46.3
 huggingface-hub==0.36.2
-Pillow
+Pillow==11.3.0
 safetensors
+"""
+
+requirements_path = "/kaggle/working/requirements.txt"
+
+with open(requirements_path, "w") as f:
+    f.write(requirements.strip() + "\n")
+
+print(open(requirements_path).read())
