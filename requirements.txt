@@ -1,8 +1,8 @@
 
 streamlit
 torch
-transformers==4.46.3
-huggingface-hub==0.36.2
-tokenizers==0.20.3
+transformers==5.20.2
+huggingface-hub>=1.0.0
+tokenizers>=0.23.0,<0.24.0
 Pillow
 safetensors
