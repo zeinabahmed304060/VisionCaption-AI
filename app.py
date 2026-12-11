@@ -2,6 +2,7 @@
 import streamlit as st
 import torch
 import hashlib
+from html import escape
 from PIL import Image
 from transformers import (
     BlipProcessor,
@@ -46,7 +47,7 @@ st.markdown("""
 
 .main-header {
     text-align: center;
-    padding: 25px 10px 15px 10px;
+    padding: 25px 10px 25px 10px;
 }
 
 .main-title {
@@ -57,24 +58,10 @@ st.markdown("""
     margin-bottom: 5px;
 }
 
-.subtitle {
-    font-size: 16px;
-    opacity: 0.7;
-    margin-bottom: 10px;
-}
-
 .section-title {
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 700;
     margin-bottom: 15px;
-}
-
-.info-card {
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(128,128,128,0.2);
-    padding: 18px;
-    border-radius: 14px;
-    margin-bottom: 12px;
 }
 
 .caption-box {
@@ -85,14 +72,23 @@ st.markdown("""
     border-radius: 13px;
     font-size: 19px;
     line-height: 1.7;
+    overflow-wrap: anywhere;
     margin-top: 12px;
+}
+
+.caption-label {
+    color: #7667F5;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
 }
 
 .feature-card {
     background: var(--secondary-background-color);
     border: 1px solid rgba(128,128,128,0.2);
     border-radius: 13px;
-    padding: 18px;
+    padding: 20px;
     text-align: center;
     min-height: 115px;
 }
@@ -115,7 +111,7 @@ st.markdown("""
 
 .stDownloadButton > button {
     border-radius: 10px;
-    min-height: 43px;
+    min-height: 46px;
     font-weight: 600;
 }
 
@@ -163,7 +159,7 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("Developed as an AI & Deep Learning Project.")
+    st.caption("AI & Deep Learning Project")
 
 
 # ==========================================
@@ -174,9 +170,6 @@ st.markdown("""
 <div class="main-header">
     <div class="main-title">
         👁️ VisionCaption AI
-    </div>
-    <div class="subtitle">
-        Transform your images into meaningful captions using Deep Learning
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -211,7 +204,7 @@ def load_blip_model():
         MODEL_ID
     )
 
-    # Create processor
+    # Create BLIP processor
     processor = BlipProcessor(
         image_processor=image_processor,
         tokenizer=tokenizer
@@ -237,6 +230,7 @@ def generate_caption(image, random_caption=False):
 
     processor, model, device = load_blip_model()
 
+    # Prepare image
     inputs = processor(
         images=image,
         return_tensors="pt"
@@ -247,6 +241,7 @@ def generate_caption(image, random_caption=False):
         for key, value in inputs.items()
     }
 
+    # Generate caption
     with torch.inference_mode():
 
         if random_caption:
@@ -267,6 +262,7 @@ def generate_caption(image, random_caption=False):
                 max_new_tokens=40
             )
 
+    # Decode caption
     caption = processor.decode(
         output[0],
         skip_special_tokens=True
@@ -284,19 +280,15 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.write(
-    "Choose an image and let VisionCaption AI describe its content."
-)
-
 uploaded_file = st.file_uploader(
-    "Upload an image",
+    "Choose an image to generate its caption",
     type=["jpg", "jpeg", "png"],
     help="Supported formats: JPG, JPEG and PNG."
 )
 
 
 # ==========================================
-# 9. DISPLAY IMAGE AND INFORMATION
+# 9. DISPLAY UPLOADED IMAGE
 # ==========================================
 
 if uploaded_file is not None:
@@ -307,7 +299,7 @@ if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    # Reset caption when uploaded image changes
+    # Reset caption if image changes
     if st.session_state.get("image_key") != image_key:
 
         st.session_state.image_key = image_key
@@ -315,59 +307,15 @@ if uploaded_file is not None:
 
     st.divider()
 
-    col1, col2 = st.columns([1.2, 1], gap="large")
+    st.markdown("### 🖼️ Uploaded Image")
 
-    with col1:
+    col1, col2, col3 = st.columns([1, 3, 1])
 
-        st.markdown("### 🖼️ Image Preview")
+    with col2:
 
         st.image(
             image,
             use_container_width=True
-        )
-
-    with col2:
-
-        st.markdown("### 📋 Image Information")
-
-        st.markdown(
-            f"""
-            <div class="info-card">
-                <b>📁 File Name</b><br>
-                {uploaded_file.name}
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-        st.markdown(
-            f"""
-            <div class="info-card">
-                <b>📐 Image Dimensions</b><br>
-                {image.width} × {image.height} pixels
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-        st.markdown(
-            f"""
-            <div class="info-card">
-                <b>💾 File Size</b><br>
-                {uploaded_file.size / 1024:.2f} KB
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-        st.markdown(
-            """
-            <div class="info-card">
-                <b>🤖 AI Model</b><br>
-                Fine-tuned BLIP
-            </div>
-            """,
-            unsafe_allow_html=True
         )
 
     st.divider()
@@ -377,14 +325,7 @@ if uploaded_file is not None:
     # 10. GENERATION CONTROLS
     # ==========================================
 
-    st.markdown(
-        '<div class="section-title">✨ Generate Image Caption</div>',
-        unsafe_allow_html=True
-    )
-
-    st.write(
-        "Generate a caption or explore an alternative description."
-    )
+    st.markdown("### ✨ Generate Image Caption")
 
     col1, col2 = st.columns(2)
 
@@ -438,25 +379,24 @@ if uploaded_file is not None:
 
         st.divider()
 
+        st.markdown("### 📝 Generated Caption")
+
+        # Escape special HTML characters
+        safe_caption = escape(caption)
+
         st.markdown(
-            '<div class="section-title">📝 Generated Caption</div>',
+            f"""
+            <div class="caption-box">
+                <div class="caption-label">
+                    AI GENERATED DESCRIPTION
+                </div>
+                <div>{safe_caption}</div>
+            </div>
+            """,
             unsafe_allow_html=True
         )
 
-        # Display caption safely
-        st.markdown(
-            '<div class="caption-box">',
-            unsafe_allow_html=True
-        )
-
-        st.write(caption)
-
-        st.markdown(
-            '</div>',
-            unsafe_allow_html=True
-        )
-
-        st.success("Caption generated successfully!")
+        st.write("")
 
         col1, col2 = st.columns(2)
 
@@ -480,19 +420,21 @@ if uploaded_file is not None:
                 st.session_state.caption = None
                 st.rerun()
 
-        with st.expander("📋 View Caption Text"):
-
-            st.code(
-                caption,
-                language=None
-            )
-
-
 else:
 
-    # Empty upload state
+    # ==========================================
+    # 13. EMPTY UPLOAD STATE
+    # ==========================================
+
     st.markdown("""
-    <div class="info-card" style="text-align:center; padding:35px;">
+    <div style="
+        background: var(--secondary-background-color);
+        border: 1px solid rgba(128,128,128,0.2);
+        border-radius: 15px;
+        padding: 35px;
+        text-align: center;
+        margin-top: 20px;
+    ">
         <div style="font-size:45px;">🖼️</div>
         <h3>Ready to Describe Your Image?</h3>
         <p style="opacity:0.7;">
@@ -534,7 +476,7 @@ else:
 
 
 # ==========================================
-# 13. FOOTER
+# 14. FOOTER
 # ==========================================
 
 st.divider()
