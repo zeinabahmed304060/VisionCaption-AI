@@ -150,6 +150,8 @@ The fine-tuned BLIP model is deployed using **Streamlit**, providing an interact
 
 - **Hugging Face Model:** [zeinab-403/visioncaption-blip-finetuned](https://huggingface.co/zeinab-403/visioncaption-blip-finetuned)
 - **GitHub Repository:** [VisionCaption-AI](https://github.com/zeinabahmed304060/VisionCaption-AI)
+- - **Drive Link :** [VisionCaption-AI](https://drive.google.com/drive/folders/1WqtLidk2lcOgeUr2Ry30LRG6JMZveWac?usp=drive_link)
+
 
 ## 🛠️ Technologies Used
 
