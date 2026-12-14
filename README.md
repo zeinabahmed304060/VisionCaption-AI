@@ -152,6 +152,8 @@ The fine-tuned BLIP model is deployed using **Streamlit**, providing an interact
 - **GitHub Repository:** [VisionCaption-AI](https://github.com/zeinabahmed304060/VisionCaption-AI)
 -  **Drive Link :** [VisionCaption-AI](https://drive.google.com/drive/folders/1WqtLidk2lcOgeUr2Ry30LRG6JMZveWac?usp=drive_link)
   -  **Presentation Canva Link :** [VisionCaption-AI](https://canva.link/zuuq7hz4yxdhxdv)
+  -  **Streamlit App Link  :** [VisionCaption-AI](https://visioncaption-ai.streamlit.app/)
+
 
 
 
